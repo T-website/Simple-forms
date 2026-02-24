@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OTP Generator & Validator</title>
+  <script src="https://cdn.jsdelivr.net/npm/otplib@12.0.1/otplib-browser.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .container { max-width: 500px; margin: 0 auto; }
+    input, button { padding: 10px; margin: 5px 0; }
+    #result { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>OTP Demo</h1>
+    
+    <!-- Step 1: Generate a Secret Key -->
+    <button onclick="generateSecret()">Generate Secret Key</button>
+    <input type="text" id="secretKey" readonly placeholder="Secret key will appear here">
+    
+    <!-- Step 2: Generate OTP -->
+    <button onclick="generateOTP()">Generate OTP</button>
+    <input type="text" id="generatedOTP" readonly placeholder="OTP will appear here">
+    
+    <!-- Step 3: Validate OTP -->
+    <input type="text" id="userOTP" placeholder="Enter OTP to validate">
+    <button onclick="validateOTP()">Validate OTP</button>
+    
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Generate a secret key
+    function generateSecret() {
+      const secret = otplib.authenticator.generateSecret();
+      document.getElementById('secretKey').value = secret;
+      document.getElementById('result').innerText = 'Secret generated!';
+    }
+
+    // Generate OTP (valid for 30 seconds)
+    function generateOTP() {
+      const secret = document.getElementById('secretKey').value;
+      if (!secret) {
+        alert('Generate a secret key first!');
+        return;
+      }
+      const otp = otplib.authenticator.generate(secret);
+      document.getElementById('generatedOTP').value = otp;
+      document.getElementById('result').innerText = `OTP: ${otp} (valid for 30s)`;
+    }
+
+    // Validate OTP
+    function validateOTP() {
+      const secret = document.getElementById('secretKey').value;
+      const userOTP = document.getElementById('userOTP').value;
+      if (!secret || !userOTP) {
+        alert('Missing secret key or OTP!');
+        return;
+      }
+      const isValid = otplib.authenticator.check(userOTP, secret);
+      document.getElementById('result').innerText = isValid 
+        ? '✅ OTP is valid!' 
+        : '❌ OTP is invalid or expired!';
+    }
+  </script>
+</body>
+</html>
